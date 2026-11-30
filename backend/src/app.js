@@ -1,6 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const swaggerUi = require("swagger-ui-express");
+const openapi = require("./config/openapi.json");
 
 const pool = require("./config/db");
 
@@ -15,6 +17,7 @@ const empleadosRoutes = require("./empleados/empleados.routes");
 const tareasRoutes = require("./tareas/tareas.routes");
 
 const reportesRoutes = require("./reportes/reportes.routes");
+
 const recuperacionRoutes = require("./auth/recuperacion.routes");
 
 const app = express();
@@ -28,6 +31,17 @@ app.use(
 );
 
 app.use(express.json());
+
+// Documentación interactiva solo para desarrollo local.
+if (process.env.NODE_ENV !== "production") {
+  app.use(
+    "/api-docs",
+    swaggerUi.serve,
+    swaggerUi.setup(openapi, {
+      swaggerOptions: { persistAuthorization: false },
+    }),
+  );
+}
 
 app.use("/api/auth", authRoutes);
 app.use("/api/habitaciones", habitacionesRoutes);
@@ -63,8 +77,10 @@ app.get("/api/test-db", async (req, res) => {
 
 app.use((error, req, res, next) => {
   console.error("Error API:", error);
-  res.status(error.status || 500).json({
-    mensaje: error.status ? error.message : "Error interno del servidor",
-  });
+  res
+    .status(error.status || 500)
+    .json({
+      mensaje: error.status ? error.message : "Error interno del servidor",
+    });
 });
 module.exports = app;

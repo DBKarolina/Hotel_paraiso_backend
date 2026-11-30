@@ -1,0 +1,356 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hotel Paraíso API",
+    "version": "1.0.0",
+    "description": "Documentación parcial para la práctica de cierre. No incluye todos los endpoints."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/api": {
+      "get": {
+        "summary": "Comprobar API",
+        "tags": [
+          "API"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Iniciar sesión",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "correo",
+                  "password"
+                ],
+                "properties": {
+                  "correo": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/registro": {
+      "post": {
+        "summary": "Registrar cliente",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Operación exitosa"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nombre",
+                  "correo",
+                  "telefono",
+                  "password"
+                ],
+                "properties": {
+                  "nombre": {
+                    "type": "string"
+                  },
+                  "correo": {
+                    "type": "string"
+                  },
+                  "telefono": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "summary": "Consultar perfil",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "401": {
+            "description": "Token requerido o inválido"
+          }
+        },
+        "description": "Acceso: Usuario autenticado"
+      }
+    },
+    "/api/habitaciones": {
+      "get": {
+        "summary": "Listar habitaciones activas",
+        "tags": [
+          "habitaciones"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "401": {
+            "description": "Token requerido o inválido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          }
+        },
+        "description": "Acceso: admin"
+      }
+    },
+    "/api/reservas": {
+      "get": {
+        "summary": "Listar reservas",
+        "tags": [
+          "reservas"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "401": {
+            "description": "Token requerido o inválido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          }
+        },
+        "description": "Acceso: admin"
+      }
+    },
+    "/api/clientes": {
+      "get": {
+        "summary": "Listar clientes y reservas",
+        "tags": [
+          "clientes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "401": {
+            "description": "Token requerido o inválido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          }
+        },
+        "description": "Acceso: admin"
+      }
+    },
+    "/api/reservas/mis-reservas": {
+      "get": {
+        "summary": "Consultar reservas propias",
+        "tags": [
+          "reservas"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "401": {
+            "description": "Token requerido o inválido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          }
+        },
+        "description": "Acceso: cliente"
+      }
+    },
+    "/api/recuperacion/solicitar": {
+      "post": {
+        "summary": "Solicitar recuperación",
+        "tags": [
+          "recuperacion"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "correo"
+                ],
+                "properties": {
+                  "correo": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recuperacion/restablecer": {
+      "post": {
+        "summary": "Restablecer contraseña",
+        "tags": [
+          "recuperacion"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "nuevaPassword"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "nuevaPassword": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
