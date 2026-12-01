@@ -3,11 +3,49 @@
   "info": {
     "title": "Hotel Paraíso API",
     "version": "1.0.0",
-    "description": "Documentación parcial para la práctica de cierre. No incluye todos los endpoints."
+    "description": "Documentación de las rutas registradas por el backend. Las rutas documentadas no reciben parámetros de consulta."
   },
   "servers": [
     {
       "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "API",
+      "description": "Estado y comprobación del servicio"
+    },
+    {
+      "name": "auth",
+      "description": "Registro, inicio de sesión y perfil autenticado"
+    },
+    {
+      "name": "recuperacion",
+      "description": "Recuperación de contraseña"
+    },
+    {
+      "name": "habitaciones",
+      "description": "Administración de habitaciones"
+    },
+    {
+      "name": "reservas",
+      "description": "Consulta y gestión de reservas"
+    },
+    {
+      "name": "clientes",
+      "description": "Consulta y gestión de clientes"
+    },
+    {
+      "name": "empleados",
+      "description": "Administración de empleados"
+    },
+    {
+      "name": "tareas",
+      "description": "Administración y consulta de tareas"
+    },
+    {
+      "name": "reportes",
+      "description": "Reportes administrativos"
     }
   ],
   "components": {
@@ -16,6 +54,324 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "correo",
+          "password"
+        ],
+        "properties": {
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        }
+      },
+      "RegistroClienteRequest": {
+        "type": "object",
+        "required": [
+          "nombre",
+          "correo",
+          "telefono",
+          "password"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1
+          },
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "telefono": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 20
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        }
+      },
+      "SolicitarRecuperacionRequest": {
+        "type": "object",
+        "required": [
+          "correo"
+        ],
+        "properties": {
+          "correo": {
+            "type": "string"
+          }
+        }
+      },
+      "RestablecerPasswordRequest": {
+        "type": "object",
+        "required": [
+          "token",
+          "nuevaPassword"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$",
+            "description": "Token de recuperación enviado al usuario; no se proporciona un valor de ejemplo."
+          },
+          "nuevaPassword": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8
+          }
+        }
+      },
+      "HabitacionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nombre",
+          "tipo",
+          "precio",
+          "estado"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "Estándar",
+              "Premium",
+              "Suite",
+              "Otra"
+            ]
+          },
+          "precio": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 9999999999.99
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "Disponible",
+              "Ocupada",
+              "Mantenimiento"
+            ]
+          }
+        }
+      },
+      "ReservaRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "habitacion_id",
+          "fecha_entrada",
+          "fecha_salida"
+        ],
+        "properties": {
+          "habitacion_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fecha_entrada": {
+            "type": "string",
+            "format": "date"
+          },
+          "fecha_salida": {
+            "type": "string",
+            "format": "date",
+            "description": "Debe ser posterior a fecha_entrada."
+          }
+        }
+      },
+      "EstadoRequest": {
+        "type": "object",
+        "required": [
+          "activo"
+        ],
+        "properties": {
+          "activo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EmpleadoCrearRequest": {
+        "type": "object",
+        "required": [
+          "documento",
+          "nombre",
+          "correo",
+          "telefono",
+          "cargo",
+          "password",
+          "confirmarPassword"
+        ],
+        "properties": {
+          "documento": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 20
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "correo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "telefono": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 25
+          },
+          "cargo": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8
+          },
+          "confirmarPassword": {
+            "type": "string",
+            "format": "password",
+            "description": "Debe coincidir con password."
+          }
+        }
+      },
+      "EmpleadoActualizarRequest": {
+        "type": "object",
+        "required": [
+          "documento",
+          "nombre",
+          "correo",
+          "telefono",
+          "cargo"
+        ],
+        "properties": {
+          "documento": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 20
+          },
+          "nombre": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "correo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "telefono": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 25
+          },
+          "cargo": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "description": "Opcional. Si se envía, confirmarPassword debe coincidir."
+          },
+          "confirmarPassword": {
+            "type": "string",
+            "format": "password",
+            "description": "Opcional; necesario para confirmar password cuando se cambia."
+          }
+        }
+      },
+      "TareaRequest": {
+        "type": "object",
+        "required": [
+          "empleadoId",
+          "tipo",
+          "fecha",
+          "horaInicio",
+          "horaFin"
+        ],
+        "properties": {
+          "empleadoId": {
+            "description": "Se convierte a número y debe resultar un entero positivo.",
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "Recepción",
+              "Limpieza",
+              "Mantenimiento",
+              "Cocina",
+              "Administración",
+              "Otra"
+            ]
+          },
+          "piso": {
+            "type": "string",
+            "maxLength": 30,
+            "default": ""
+          },
+          "habitacion": {
+            "type": "string",
+            "maxLength": 30,
+            "default": ""
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "horaInicio": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "horaFin": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "description": "Debe ser posterior a horaInicio."
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "Pendiente",
+              "En curso",
+              "Completada",
+              "Cancelada"
+            ],
+            "default": "Pendiente"
+          }
+        }
       }
     }
   },
@@ -29,10 +385,27 @@
         "security": [],
         "responses": {
           "200": {
-            "description": "Operación exitosa"
+            "description": "API disponible."
           },
           "500": {
-            "description": "Error interno"
+            "description": "Error interno."
+          }
+        }
+      }
+    },
+    "/api/test-db": {
+      "get": {
+        "summary": "Comprobar conexión con la base de datos",
+        "tags": [
+          "API"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Conexión exitosa; devuelve un mensaje y el nombre de la base de datos."
+          },
+          "500": {
+            "description": "No se pudo conectar con MySQL."
           }
         }
       }
@@ -44,38 +417,28 @@
           "auth"
         ],
         "security": [],
-        "responses": {
-          "200": {
-            "description": "Operación exitosa"
-          },
-          "500": {
-            "description": "Error interno"
-          },
-          "400": {
-            "description": "Datos inválidos"
-          }
-        },
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "required": [
-                  "correo",
-                  "password"
-                ],
-                "properties": {
-                  "correo": {
-                    "type": "string"
-                  },
-                  "password": {
-                    "type": "string",
-                    "format": "password"
-                  }
-                }
+                "$ref": "#/components/schemas/LoginRequest"
               }
             }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión iniciada; la respuesta contiene el JWT y los datos del usuario."
+          },
+          "400": {
+            "description": "Correo o contraseña con formato inválido."
+          },
+          "401": {
+            "description": "Credenciales incorrectas o usuario inactivo."
+          },
+          "500": {
+            "description": "Error interno del servidor."
           }
         }
       }
@@ -87,53 +450,35 @@
           "auth"
         ],
         "security": [],
-        "responses": {
-          "201": {
-            "description": "Operación exitosa"
-          },
-          "500": {
-            "description": "Error interno"
-          },
-          "400": {
-            "description": "Datos inválidos"
-          }
-        },
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "required": [
-                  "nombre",
-                  "correo",
-                  "telefono",
-                  "password"
-                ],
-                "properties": {
-                  "nombre": {
-                    "type": "string"
-                  },
-                  "correo": {
-                    "type": "string"
-                  },
-                  "telefono": {
-                    "type": "string"
-                  },
-                  "password": {
-                    "type": "string",
-                    "format": "password"
-                  }
-                }
+                "$ref": "#/components/schemas/RegistroClienteRequest"
               }
             }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cuenta de cliente creada."
+          },
+          "400": {
+            "description": "Datos de registro inválidos."
+          },
+          "409": {
+            "description": "El correo ya está registrado."
+          },
+          "500": {
+            "description": "Error interno del servidor."
           }
         }
       }
     },
     "/api/auth/me": {
       "get": {
-        "summary": "Consultar perfil",
+        "summary": "Consultar perfil autenticado",
         "tags": [
           "auth"
         ],
@@ -142,18 +487,83 @@
             "bearerAuth": []
           }
         ],
+        "description": "Acceso: cualquier usuario autenticado mediante JWT.",
         "responses": {
           "200": {
-            "description": "Operación exitosa"
-          },
-          "500": {
-            "description": "Error interno"
+            "description": "Devuelve el perfil del usuario autenticado."
           },
           "401": {
-            "description": "Token requerido o inválido"
+            "description": "JWT ausente, inválido o vencido; o usuario no disponible."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/recuperacion/solicitar": {
+      "post": {
+        "summary": "Solicitar recuperación de contraseña",
+        "tags": [
+          "recuperacion"
+        ],
+        "security": [],
+        "description": "Público. Limitado a 5 solicitudes por ventana; la duración configurada requiere revisión manual. La respuesta no revela si el correo está registrado.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitarRecuperacionRequest"
+              }
+            }
           }
         },
-        "description": "Acceso: Usuario autenticado"
+        "responses": {
+          "200": {
+            "description": "Solicitud procesada; devuelve un mensaje genérico."
+          },
+          "400": {
+            "description": "El correo es obligatorio."
+          },
+          "429": {
+            "description": "Se excedió el límite de solicitudes."
+          },
+          "500": {
+            "description": "Error al procesar la recuperación."
+          }
+        }
+      }
+    },
+    "/api/recuperacion/restablecer": {
+      "post": {
+        "summary": "Restablecer contraseña",
+        "tags": [
+          "recuperacion"
+        ],
+        "security": [],
+        "description": "Público; requiere el token de recuperación recibido por el usuario.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestablecerPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contraseña actualizada."
+          },
+          "400": {
+            "description": "Token inválido, expirado o contraseña inválida."
+          },
+          "500": {
+            "description": "Error al restablecer la contraseña."
+          }
+        }
       }
     },
     "/api/habitaciones": {
@@ -167,26 +577,185 @@
             "bearerAuth": []
           }
         ],
+        "description": "Acceso: admin.",
         "responses": {
           "200": {
-            "description": "Operación exitosa"
-          },
-          "500": {
-            "description": "Error interno"
+            "description": "Lista de habitaciones activas."
           },
           "401": {
-            "description": "Token requerido o inválido"
+            "description": "JWT ausente, inválido o usuario no disponible."
           },
           "403": {
-            "description": "Rol no autorizado"
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar habitación",
+        "tags": [
+          "habitaciones"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabitacionRequest"
+              }
+            }
           }
         },
-        "description": "Acceso: admin"
+        "responses": {
+          "201": {
+            "description": "Habitación registrada."
+          },
+          "400": {
+            "description": "Datos de habitación inválidos."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/habitaciones/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identificador numérico positivo de la habitación.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "summary": "Consultar habitación",
+        "tags": [
+          "habitaciones"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "responses": {
+          "200": {
+            "description": "Habitación encontrada."
+          },
+          "400": {
+            "description": "ID inválido."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "404": {
+            "description": "Habitación no encontrada o inactiva."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar habitación",
+        "tags": [
+          "habitaciones"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin. La actualización requiere todos los campos del cuerpo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HabitacionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Habitación actualizada."
+          },
+          "400": {
+            "description": "ID o datos de habitación inválidos."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "404": {
+            "description": "Habitación no encontrada o inactiva."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      },
+      "delete": {
+        "summary": "Desactivar habitación",
+        "tags": [
+          "habitaciones"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin. La ruta desactiva el registro; no lo elimina físicamente.",
+        "responses": {
+          "200": {
+            "description": "Habitación desactivada."
+          },
+          "400": {
+            "description": "ID inválido."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "404": {
+            "description": "Habitación no encontrada o ya inactiva."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
       }
     },
     "/api/reservas": {
       "get": {
-        "summary": "Listar reservas",
+        "summary": "Listar todas las reservas",
         "tags": [
           "reservas"
         ],
@@ -195,49 +764,91 @@
             "bearerAuth": []
           }
         ],
+        "description": "Acceso: admin.",
         "responses": {
           "200": {
-            "description": "Operación exitosa"
-          },
-          "500": {
-            "description": "Error interno"
+            "description": "Lista de reservas."
           },
           "401": {
-            "description": "Token requerido o inválido"
+            "description": "JWT ausente, inválido o usuario no disponible."
           },
           "403": {
-            "description": "Rol no autorizado"
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error interno del servidor."
           }
-        },
-        "description": "Acceso: admin"
-      }
-    },
-    "/api/clientes": {
-      "get": {
-        "summary": "Listar clientes y reservas",
+        }
+      },
+      "post": {
+        "summary": "Crear reserva",
         "tags": [
-          "clientes"
+          "reservas"
         ],
         "security": [
           {
             "bearerAuth": []
           }
         ],
-        "responses": {
-          "200": {
-            "description": "Operación exitosa"
-          },
-          "500": {
-            "description": "Error interno"
-          },
-          "401": {
-            "description": "Token requerido o inválido"
-          },
-          "403": {
-            "description": "Rol no autorizado"
+        "description": "Acceso: cliente. El usuario se determina a partir del JWT.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReservaRequest"
+              }
+            }
           }
         },
-        "description": "Acceso: admin"
+        "responses": {
+          "201": {
+            "description": "Reserva registrada."
+          },
+          "400": {
+            "description": "Datos inválidos, fechas pasadas o total no calculable."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol cliente."
+          },
+          "409": {
+            "description": "Habitación no disponible o ya reservada en esas fechas."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/reservas/habitaciones": {
+      "get": {
+        "summary": "Listar habitaciones disponibles",
+        "tags": [
+          "reservas"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: cliente.",
+        "responses": {
+          "200": {
+            "description": "Habitaciones activas y disponibles."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol cliente."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
       }
     },
     "/api/reservas/mis-reservas": {
@@ -251,103 +862,677 @@
             "bearerAuth": []
           }
         ],
+        "description": "Acceso: cliente. Se limita al usuario autenticado.",
         "responses": {
           "200": {
-            "description": "Operación exitosa"
-          },
-          "500": {
-            "description": "Error interno"
+            "description": "Lista de reservas del usuario autenticado."
           },
           "401": {
-            "description": "Token requerido o inválido"
+            "description": "JWT ausente, inválido o usuario no disponible."
           },
           "403": {
-            "description": "Rol no autorizado"
-          }
-        },
-        "description": "Acceso: cliente"
-      }
-    },
-    "/api/recuperacion/solicitar": {
-      "post": {
-        "summary": "Solicitar recuperación",
-        "tags": [
-          "recuperacion"
-        ],
-        "security": [],
-        "responses": {
-          "200": {
-            "description": "Operación exitosa"
+            "description": "El usuario autenticado no tiene el rol cliente."
           },
           "500": {
-            "description": "Error interno"
-          },
-          "400": {
-            "description": "Datos inválidos"
-          },
-          "429": {
-            "description": "Demasiadas solicitudes"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "correo"
-                ],
-                "properties": {
-                  "correo": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
+            "description": "Error interno del servidor."
           }
         }
       }
     },
-    "/api/recuperacion/restablecer": {
-      "post": {
-        "summary": "Restablecer contraseña",
+    "/api/reservas/{id}/cancelar": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identificador numérico positivo de la reserva.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "patch": {
+        "summary": "Cancelar reserva propia",
         "tags": [
-          "recuperacion"
+          "reservas"
         ],
-        "security": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: cliente. Solo se pueden cancelar reservas propias pendientes o confirmadas.",
         "responses": {
           "200": {
-            "description": "Operación exitosa"
-          },
-          "500": {
-            "description": "Error interno"
+            "description": "Reserva cancelada."
           },
           "400": {
-            "description": "Datos inválidos"
+            "description": "ID de reserva inválido."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol cliente."
+          },
+          "409": {
+            "description": "Reserva no encontrada o no cancelable."
+          },
+          "500": {
+            "description": "Error interno del servidor."
           }
-        },
+        }
+      }
+    },
+    "/api/clientes": {
+      "get": {
+        "summary": "Listar clientes y reservas",
+        "tags": [
+          "clientes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "responses": {
+          "200": {
+            "description": "Devuelve clientes y reservas asociadas."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/clientes/{id}/estado": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identificador numérico positivo del cliente.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "patch": {
+        "summary": "Actualizar estado del cliente",
+        "tags": [
+          "clientes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "required": [
-                  "token",
-                  "nuevaPassword"
-                ],
-                "properties": {
-                  "token": {
-                    "type": "string"
-                  },
-                  "nuevaPassword": {
-                    "type": "string",
-                    "format": "password"
-                  }
-                }
+                "$ref": "#/components/schemas/EstadoRequest"
               }
             }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estado actualizado."
+          },
+          "400": {
+            "description": "ID o estado inválido."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "404": {
+            "description": "Cliente no encontrado."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/empleados": {
+      "get": {
+        "summary": "Listar empleados",
+        "tags": [
+          "empleados"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "responses": {
+          "200": {
+            "description": "Lista de empleados."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      },
+      "post": {
+        "summary": "Crear empleado",
+        "tags": [
+          "empleados"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmpleadoCrearRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Empleado registrado."
+          },
+          "400": {
+            "description": "Datos inválidos, contraseña inferior a 8 caracteres o confirmación distinta."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "409": {
+            "description": "Documento o correo ya registrado."
+          },
+          "500": {
+            "description": "Error interno del servidor o rol empleado no configurado."
+          }
+        }
+      }
+    },
+    "/api/empleados/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identificador numérico positivo del empleado.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "put": {
+        "summary": "Actualizar empleado",
+        "tags": [
+          "empleados"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin. Se requieren los datos básicos; la contraseña es opcional.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmpleadoActualizarRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Empleado actualizado."
+          },
+          "400": {
+            "description": "ID o datos inválidos; la nueva contraseña debe tener al menos 8 caracteres y coincidir con la confirmación."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "404": {
+            "description": "Empleado no encontrado."
+          },
+          "409": {
+            "description": "Documento o correo ya registrado."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/empleados/{id}/estado": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identificador numérico positivo del empleado.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "patch": {
+        "summary": "Actualizar estado del empleado",
+        "tags": [
+          "empleados"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstadoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estado actualizado."
+          },
+          "400": {
+            "description": "ID o estado inválido."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "404": {
+            "description": "Empleado no encontrado."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/tareas": {
+      "get": {
+        "summary": "Listar todas las tareas",
+        "tags": [
+          "tareas"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "responses": {
+          "200": {
+            "description": "Lista de tareas."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      },
+      "post": {
+        "summary": "Crear tarea",
+        "tags": [
+          "tareas"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TareaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tarea registrada."
+          },
+          "400": {
+            "description": "Datos inválidos o horario incorrecto."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "409": {
+            "description": "Empleado inexistente o inactivo, o conflicto de horario."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/tareas/mis-tareas": {
+      "get": {
+        "summary": "Consultar tareas propias",
+        "tags": [
+          "tareas"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: empleado. Se limita al empleado asociado al usuario autenticado.",
+        "responses": {
+          "200": {
+            "description": "Lista de tareas del empleado autenticado."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol empleado."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/tareas/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identificador numérico positivo de la tarea.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "put": {
+        "summary": "Actualizar tarea",
+        "tags": [
+          "tareas"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin. Requiere el cuerpo completo de tarea.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TareaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tarea actualizada."
+          },
+          "400": {
+            "description": "ID o datos inválidos."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "404": {
+            "description": "Tarea no encontrada."
+          },
+          "409": {
+            "description": "Empleado inexistente o inactivo, tarea cancelada o conflicto de horario."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/tareas/{id}/cancelar": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Identificador numérico positivo de la tarea.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "patch": {
+        "summary": "Cancelar tarea",
+        "tags": [
+          "tareas"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin. No requiere cuerpo.",
+        "responses": {
+          "200": {
+            "description": "Tarea cancelada."
+          },
+          "400": {
+            "description": "ID inválido."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "409": {
+            "description": "Tarea inexistente o ya cancelada."
+          },
+          "500": {
+            "description": "Error interno del servidor."
+          }
+        }
+      }
+    },
+    "/api/reportes/reservas-estado": {
+      "get": {
+        "summary": "Contar reservas por estado",
+        "tags": [
+          "reportes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "responses": {
+          "200": {
+            "description": "Resultados agrupados por estado."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error al consultar reservas."
+          }
+        }
+      }
+    },
+    "/api/reportes/tareas-empleado": {
+      "get": {
+        "summary": "Contar tareas por empleado",
+        "tags": [
+          "reportes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "responses": {
+          "200": {
+            "description": "Resultados agrupados por empleado y cargo."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error al consultar tareas por empleado."
+          }
+        }
+      }
+    },
+    "/api/reportes/tareas-estado": {
+      "get": {
+        "summary": "Contar tareas por estado",
+        "tags": [
+          "reportes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "responses": {
+          "200": {
+            "description": "Resultados agrupados por estado."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error al consultar estados de tareas."
+          }
+        }
+      }
+    },
+    "/api/reportes/habitaciones-tipo": {
+      "get": {
+        "summary": "Contar habitaciones por tipo",
+        "tags": [
+          "reportes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "responses": {
+          "200": {
+            "description": "Resultados agrupados por tipo."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error al consultar habitaciones."
+          }
+        }
+      }
+    },
+    "/api/reportes/tareas-tipo": {
+      "get": {
+        "summary": "Contar tareas por tipo",
+        "tags": [
+          "reportes"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Acceso: admin.",
+        "responses": {
+          "200": {
+            "description": "Resultados agrupados por tipo de tarea."
+          },
+          "401": {
+            "description": "JWT ausente, inválido o usuario no disponible."
+          },
+          "403": {
+            "description": "El usuario autenticado no tiene el rol admin."
+          },
+          "500": {
+            "description": "Error al consultar tareas por tipo."
           }
         }
       }
